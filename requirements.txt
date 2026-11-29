@@ -1,0 +1,2 @@
+# Bolt uses only the Python standard library — no third-party
+# packages are needed. This file is intentionally empty.
