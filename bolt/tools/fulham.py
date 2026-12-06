@@ -7,6 +7,8 @@ says so instead of inventing them.
 
 from __future__ import annotations
 
+from datetime import date
+
 CLUB = "Fulham FC"
 NICKNAME = "The Cottagers"
 STADIUM = "Craven Cottage"
@@ -58,9 +60,53 @@ def get_fact(topic: str) -> str | None:
     return FACTS.get(topic.strip().lower())
 
 
-def next_fixture() -> dict[str, str]:
-    """Return the next fixture in the bundled list."""
-    return FIXTURES[0]
+def next_fixture(today: date | None = None) -> dict[str, str]:
+    """Return the next fixture on or after *today*.
+
+    The old version always returned the first fixture in the list,
+    even after that match had been played — which is why Bolt kept
+    saying Bournemouth on 29 November long after it was over.
+    """
+    anchor = today or date.today()
+    for fixture in FIXTURES:
+        try:
+            fixture_date = date.fromisoformat(fixture["date"])
+        except (KeyError, ValueError):
+            continue
+        if fixture_date >= anchor:
+            return fixture
+    return FIXTURES[-1]
+
+
+def fixture_for(opponent: str) -> dict[str, str] | None:
+    """Return the fixture against *opponent*, if one is bundled."""
+    needle = opponent.strip().lower()
+    if not needle:
+        return None
+    for fixture in FIXTURES:
+        if needle in fixture["opponent"].lower():
+            return fixture
+    return None
+
+
+def fixtures_text(today: date | None = None) -> str:
+    """All bundled fixtures, with the next one marked."""
+    nxt = next_fixture(today)
+    lines = ["Fulham fixtures:"]
+    for fixture in FIXTURES:
+        mark = "  ← next" if fixture is nxt else ""
+        lines.append(
+            f"  {fixture['date']} — {CLUB} v {fixture['opponent']}, "
+            f"{fixture['kickoff']}, {fixture['venue']}{mark}"
+        )
+    return "\n".join(lines)
+
+
+def days_until_next_fixture(today: date | None = None) -> int:
+    """Whole days until the next fixture (0 if it is today)."""
+    anchor = today or date.today()
+    fixture_date = date.fromisoformat(next_fixture(anchor)["date"])
+    return (fixture_date - anchor).days
 
 
 def fixture_summary(fixture: dict[str, str] | None = None) -> str:
