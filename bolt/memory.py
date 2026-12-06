@@ -22,6 +22,9 @@ def default_data() -> dict[str, Any]:
         "facts": {},
         "notes": [],
         "reminders": [],
+        "history": [],
+        "last_calculation": None,
+        "last_reply": None,
     }
 
 
@@ -109,3 +112,47 @@ class Memory:
             self.save()
             return True
         return False
+
+    # -- conversation history / context ---------------------------------
+    def record_exchange(self, user_text: str, reply: str) -> None:
+        """Remember the last few exchanges so Bolt can follow up.
+
+        Keeps only the last 10, so the file stays small.  Internal
+        markers (``__EXIT__`` etc.) are not stored as a reply.
+        """
+        history = self.data.setdefault("history", [])
+        if not isinstance(history, list):
+            history = self.data["history"] = []
+        history.append(
+            {"you": (user_text or "").strip(), "bolt": (reply or "").strip()}
+        )
+        del history[: -10:]
+        if reply and not reply.startswith("__"):
+            self.data["last_reply"] = reply
+        self.save()
+
+    def last_exchange(self) -> dict | None:
+        history = self.data.get("history") or []
+        return dict(history[-1]) if history else None
+
+    def last_reply(self) -> str | None:
+        reply = self.data.get("last_reply")
+        return reply if isinstance(reply, str) and reply else None
+
+    def last_user_message(self) -> str | None:
+        exchange = self.last_exchange()
+        if exchange:
+            return exchange.get("you") or None
+        return None
+
+    # -- last calculation -------------------------------------------------
+    def set_last_calculation(self, expression: str, result: float) -> None:
+        self.data["last_calculation"] = {
+            "expression": expression,
+            "result": result,
+        }
+        self.save()
+
+    def get_last_calculation(self) -> dict | None:
+        value = self.data.get("last_calculation")
+        return dict(value) if isinstance(value, dict) else None
