@@ -66,9 +66,11 @@ class TestBrain(unittest.TestCase):
         self.assertEqual(self.brain.reply("exit"), "__EXIT__")
 
     def test_fulham_fixture(self):
+        # Next fixture is date-aware: on 2026-12-06 the Bournemouth
+        # game (2026-11-29) is in the past, so Bolt should say Man City.
         reply = self.brain.reply("fulham fixture")
-        self.assertIn("Bournemouth", reply)
-        self.assertIn("2026-11-29", reply)
+        self.assertIn("Manchester City", reply)
+        self.assertIn("2026-12-06", reply)
 
 
 if __name__ == "__main__":

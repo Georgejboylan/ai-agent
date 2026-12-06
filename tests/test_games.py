@@ -76,15 +76,22 @@ class TestGames(unittest.TestCase):
 
 
 class TestFulham(unittest.TestCase):
-    def test_next_fixture_is_bournemouth(self):
-        fixture = fulham.next_fixture()
-        self.assertEqual(fixture["opponent"], "AFC Bournemouth")
-        self.assertEqual(fixture["date"], "2026-11-29")
+    def test_next_fixture_is_date_aware(self):
+        from datetime import date
+
+        # On 2026-11-28 the next game was Bournemouth; on 2026-12-06
+        # that game is past, so the next one is Man City.
+        self.assertEqual(
+            fulham.next_fixture(date(2026, 11, 28))["opponent"], "AFC Bournemouth"
+        )
+        self.assertEqual(
+            fulham.next_fixture(date(2026, 12, 6))["opponent"], "Manchester City"
+        )
 
     def test_fixture_summary_mentions_match(self):
         summary = fulham.fixture_summary()
         self.assertIn("Fulham", summary)
-        self.assertIn("Bournemouth", summary)
+        self.assertIn("Manchester City", summary)
 
     def test_facts_include_stadium(self):
         self.assertIn("Craven Cottage", fulham.get_fact("stadium"))
