@@ -9,6 +9,19 @@ It is written in **Python 3, standard library only** — no API keys, no
 accounts, no internet needed. Everything it remembers is stored locally
 in `data/memory.json`.
 
+## Smarter now
+
+Bolt used to only understand exact phrases. Now it:
+
+- understands natural phrasing — just say `my favourite team is Fulham`, no `remember that` needed
+- handles typos — `helo`, `tell me a jok` still work
+- does word maths and percentages — `what's 12 times 8?`, `two plus three`, `what is 10% of 200?`, or just `6 * 7`
+- follows up on maths — after a sum, say `double it`, `half it`, or `add 5`
+- remembers the conversation — `repeat that`, `what did I just say?`
+- lists and forgets facts — `what do you remember?`, `forget my favourite food`
+- suggests the closest command when it doesn't understand you
+- knows Fulham's *next* fixture by date, so it won't show you a game that's already been played
+
 > Inspired by Muse, but Bolt is its own thing: small, honest about what
 > it doesn't know, and easy to extend.
 
@@ -57,8 +70,15 @@ favourite team — memory is saved between sessions.
 | `my name is <name>` | Tell Bolt your name (it remembers) |
 | `what is my name?` | Ask Bolt what it calls you |
 | `remember that my <thing> is <value>` | Remember a fact, e.g. `remember that my favourite team is Fulham` |
+| `my <thing> is <value>` | Same as above, just say it naturally |
 | `what is my <thing>?` | Recall a fact you taught it |
+| `what do you remember?` | List everything Bolt knows about you |
+| `forget my <thing>` | Forget a fact |
 | `calc <sum>` | Safe calculator, e.g. `calc (12 + 3) * 2`, `calc sqrt(16)` |
+| `what's 12 times 8?` / `two plus three` / `6 * 7` | Maths in words, or just type the sum |
+| `what is 10% of 200?` | Percentages |
+| `double it` / `half it` / `add 5` | Follow up on your last calculation |
+| `repeat that` | Hear Bolt's last reply again |
 | `what time is it?` | Current date and time |
 | `what date is it?` | Today's date |
 | `joke` | A (hopefully funny) joke |
